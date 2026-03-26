@@ -12,6 +12,7 @@ import { DeviceDetail } from "@/components/device-detail/DeviceDetail";
 import { BulkActions } from "@/components/actions/BulkActions";
 import { AggregatedCharts } from "@/components/charts/AggregatedCharts";
 import { SettingsModal } from "@/components/settings/SettingsModal";
+import { ConnectDeviceModal } from "@/components/connect/ConnectDeviceModal";
 import { AlertsView } from "@/components/views/AlertsView";
 import { SettingsView } from "@/components/views/SettingsView";
 import { useDeviceStream } from "@/hooks/useDeviceStream";
@@ -114,6 +115,7 @@ export default function HomePage() {
         onClose={() => setSettingsOpen(false)}
         onApply={handleApplySettings}
       />
+      <ConnectDeviceModal />
     </div>
   );
 }

@@ -10,11 +10,13 @@ import {
   Moon,
   Gauge,
   Radio,
+  Smartphone,
 } from "lucide-react";
 import { useTheme } from "next-themes";
 import { cn, formatCompact } from "@/lib/utils";
 import { useSimulationStore } from "@/lib/store/simulation-store";
 import { useAlertStore } from "@/lib/store/alert-store";
+import { useRealDeviceStore } from "@/lib/store/real-device-store";
 
 interface HeaderProps {
   onStart: () => void;
@@ -121,6 +123,7 @@ export function Header({ onStart, onStop, onOpenSettings }: HeaderProps) {
 
       {/* Right: Actions */}
       <div className="flex items-center gap-1.5">
+        <ConnectDeviceButton />
         <button
           onClick={toggleAlertPanel}
           className="relative p-2 rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface-2 transition-colors"
@@ -147,5 +150,37 @@ export function Header({ onStart, onStop, onOpenSettings }: HeaderProps) {
         </button>
       </div>
     </header>
+  );
+}
+
+function ConnectDeviceButton() {
+  const openConnectModal = useRealDeviceStore((s) => s.openConnectModal);
+  const connectionStatus = useRealDeviceStore((s) => s.connectionStatus);
+  const realDeviceIds = useRealDeviceStore((s) => s.realDeviceIds);
+  const connectedCount = realDeviceIds.length;
+
+  return (
+    <button
+      onClick={openConnectModal}
+      className={cn(
+        "relative flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors",
+        connectedCount > 0
+          ? "bg-status-online/10 text-status-online hover:bg-status-online/20"
+          : "text-text-secondary hover:text-text-primary hover:bg-surface-2",
+      )}
+      title="Connect real device"
+    >
+      <Smartphone size={14} />
+      {connectedCount > 0 ? (
+        <span>
+          {connectedCount} device{connectedCount !== 1 ? "s" : ""}
+        </span>
+      ) : (
+        <span className="hidden sm:inline">Connect</span>
+      )}
+      {connectionStatus === "waiting" && (
+        <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
+      )}
+    </button>
   );
 }

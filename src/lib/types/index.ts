@@ -197,3 +197,50 @@ export interface TimelineEntry {
   timestamp: number;
   deviceSnapshots: Map<string, Device>;
 }
+
+// ─── Real Device Connection Types ───────────────────────────────────────────
+
+export type ConnectionStatus =
+  | "idle"
+  | "waiting"
+  | "connecting"
+  | "connected"
+  | "disconnected"
+  | "error";
+
+export interface RealDeviceTelemetry {
+  battery: number | null; // 0-100 percentage or null if unavailable
+  charging: boolean | null;
+  networkType: string | null; // 'wifi' | '4g' | '3g' | 'ethernet' | etc.
+  networkDownlink: number | null; // Mbps
+  networkRtt: number | null; // ms
+  deviceMemory: number | null; // GB (approximate)
+  hardwareConcurrency: number | null; // CPU core count
+  screenWidth: number;
+  screenHeight: number;
+  platform: string;
+  userAgent: string;
+  language: string;
+  online: boolean;
+  timestamp: number;
+}
+
+export interface RealDeviceInfo {
+  peerId: string;
+  name: string;
+  connectedAt: number;
+  lastTelemetry: RealDeviceTelemetry | null;
+}
+
+export interface PeerMessage {
+  type: "telemetry" | "info" | "ping" | "pong" | "disconnect";
+  payload: unknown;
+}
+
+export interface PeerInfoPayload {
+  name: string;
+  platform: string;
+  userAgent: string;
+}
+
+export interface PeerTelemetryPayload extends RealDeviceTelemetry {}

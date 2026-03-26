@@ -10,6 +10,7 @@
 import { useMemo } from "react";
 import { useDeviceStore } from "@/lib/store/device-store";
 import { useFilterStore } from "@/lib/store/filter-store";
+import { useRealDeviceStore } from "@/lib/store/real-device-store";
 import type { Device, SortField } from "@/lib/types";
 
 function matchesSearch(device: Device, query: string): boolean {
@@ -52,6 +53,7 @@ function getSortValue(device: Device, field: SortField): string | number {
 export function useFilteredDevices(): Device[] {
   const devices = useDeviceStore((s) => s.devices);
   const lastUpdateTime = useDeviceStore((s) => s.lastUpdateTime);
+  const realDashboardDevices = useRealDeviceStore((s) => s.dashboardDevices);
   const search = useFilterStore((s) => s.search);
   const status = useFilterStore((s) => s.status);
   const cpuAbove = useFilterStore((s) => s.cpuAbove);
@@ -63,7 +65,11 @@ export function useFilteredDevices(): Device[] {
   const sortDirection = useFilterStore((s) => s.sortDirection);
 
   return useMemo(() => {
-    let result = Object.values(devices);
+    // Merge simulated devices with real connected devices
+    let result = [
+      ...Object.values(devices),
+      ...Object.values(realDashboardDevices),
+    ];
 
     // Apply filters
     if (search) {
@@ -103,6 +109,7 @@ export function useFilteredDevices(): Device[] {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     devices,
+    realDashboardDevices,
     lastUpdateTime,
     search,
     status,
